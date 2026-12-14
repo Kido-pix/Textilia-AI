@@ -520,6 +520,25 @@
       });
     });
 
+    $$('.btn-avanzar-pedido').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const codigo = btn.dataset.codigo || '';
+        if (!confirm(`¿Finalizar esta etapa para ${codigo} y pasarlo al siguiente proceso de su ruta?`)) return;
+        btn.disabled = true;
+        try {
+          const res = await api('../modules/pedidos/avanzar_etapa.php', {
+            method: 'POST',
+            body: JSON.stringify({ pedido_id: Number(btn.dataset.id) })
+          });
+          alert(res.mensaje);
+          window.location.reload();
+        } catch (err) {
+          alert(err.message);
+          btn.disabled = false;
+        }
+      });
+    });
+
     $$('.btn-reg-avance').forEach(btn => {
       btn.addEventListener('click', async () => {
         const cur = Number(btn.dataset.realizadas || 0);

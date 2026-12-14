@@ -85,7 +85,7 @@ if ($isSup) {
             <select id="opPedidoId" class="form-select form-select-sm">
               <option value="">-- Sin pedido --</option>
               <?php foreach ($pedidosList as $pl): ?>
-                <option value="<?php echo (int)$pl['id']; ?>"><?php echo e($pl['codigo'] . ' (' . $pl['etapa'] . ')'); ?></option>
+                <option value="<?php echo (int)$pl['id']; ?>"><?php echo e($pl['codigo'] . ' (pasando por ' . $pl['etapa'] . ')'); ?></option>
               <?php endforeach; ?>
             </select>
           </div>
@@ -380,7 +380,7 @@ if ($isSup) {
             <select id="editOpPedidoId" class="form-select form-select-sm">
               <option value="">-- Sin pedido --</option>
               <?php foreach ($pedidosList as $pl): ?>
-                <option value="<?php echo (int)$pl['id']; ?>"><?php echo e($pl['codigo'] . ' (' . $pl['etapa'] . ')'); ?></option>
+                <option value="<?php echo (int)$pl['id']; ?>"><?php echo e($pl['codigo'] . ' (pasando por ' . $pl['etapa'] . ')'); ?></option>
               <?php endforeach; ?>
             </select>
           </div>

@@ -226,7 +226,7 @@ if ($isPlaneamiento) {
       <div class="tx-card-head mb-2">
         <div class="tx-card-title">
           <span class="tx-head-icon"><i class="bi bi-box-seam-fill"></i></span>
-          <span>Productos en <?php echo e($proc['nombre']); ?></span>
+          <span>Pedidos pasando por <?php echo e($proc['nombre']); ?></span>
         </div>
         <span class="pill"><?php echo number_format($totalProductos); ?> unid.</span>
       </div>
@@ -258,6 +258,10 @@ if ($isPlaneamiento) {
                               data-accion="pedido"
                               data-item="<?php echo e(json_encode(['id' => (int)$p['id'], 'codigo' => $p['codigo'], 'ubicacion' => $p['ubicacion'], 'cantidad_productos' => (int)$p['cantidad_productos'], 'avance' => (int)$p['avance'], 'estado' => $p['estado']], JSON_UNESCAPED_UNICODE)); ?>">
                         <i class="bi bi-pencil"></i>
+                      </button>
+                      <button type="button" class="btn btn-sm app-btn-outline py-0 px-2 btn-avanzar-pedido" title="Finalizar etapa y pasar al siguiente proceso"
+                              data-id="<?php echo (int)$p['id']; ?>" data-codigo="<?php echo e($p['codigo']); ?>">
+                        <i class="bi bi-arrow-right-circle me-1"></i>Siguiente
                       </button>
                     </div>
                   <?php else: ?>
