@@ -75,7 +75,7 @@ if ($isSup) {
           </div>
           <div class="col-md-4">
             <label class="form-label small fw-bold">DNI</label>
-            <input id="opDni" class="form-control form-control-sm" maxlength="20" placeholder="Ej: 45678912">
+            <input id="opDni" class="form-control form-control-sm" maxlength="8" minlength="8" pattern="\d{8}" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)" placeholder="8 dígitos">
           </div>
         </div>
 
@@ -85,7 +85,7 @@ if ($isSup) {
             <select id="opPedidoId" class="form-select form-select-sm">
               <option value="">-- Sin pedido --</option>
               <?php foreach ($pedidosList as $pl): ?>
-                <option value="<?php echo (int)$pl['id']; ?>"><?php echo e($pl['codigo'] . ' (pasando por ' . $pl['etapa'] . ')'); ?></option>
+                <option value="<?php echo (int)$pl['id']; ?>"><?php echo e($pl['codigo']); ?></option>
               <?php endforeach; ?>
             </select>
           </div>
@@ -99,8 +99,8 @@ if ($isSup) {
           </div>
         </div>
         <div class="mb-2">
-          <label class="form-label small fw-bold">Teléfono</label>
-          <input id="opTelefono" class="form-control form-control-sm" maxlength="30" placeholder="Ej: 987654321">
+          <label class="form-label small fw-bold">Celular / Teléfono</label>
+          <input id="opTelefono" class="form-control form-control-sm" maxlength="9" minlength="9" pattern="\d{9}" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)" placeholder="9 dígitos">
         </div>
 
         <div class="row g-2 mb-2">
@@ -380,17 +380,17 @@ if ($isSup) {
             <select id="editOpPedidoId" class="form-select form-select-sm">
               <option value="">-- Sin pedido --</option>
               <?php foreach ($pedidosList as $pl): ?>
-                <option value="<?php echo (int)$pl['id']; ?>"><?php echo e($pl['codigo'] . ' (pasando por ' . $pl['etapa'] . ')'); ?></option>
+                <option value="<?php echo (int)$pl['id']; ?>"><?php echo e($pl['codigo']); ?></option>
               <?php endforeach; ?>
             </select>
           </div>
           <div class="col-md-3">
             <label class="form-label small fw-bold">DNI</label>
-            <input id="editOpDni" class="form-control form-control-sm" maxlength="20">
+            <input id="editOpDni" class="form-control form-control-sm" maxlength="8" minlength="8" pattern="\d{8}" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)" placeholder="8 dígitos">
           </div>
           <div class="col-md-3">
-            <label class="form-label small fw-bold">Teléfono</label>
-            <input id="editOpTelefono" class="form-control form-control-sm" maxlength="30">
+            <label class="form-label small fw-bold">Celular / Teléfono</label>
+            <input id="editOpTelefono" class="form-control form-control-sm" maxlength="9" minlength="9" pattern="\d{9}" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)" placeholder="9 dígitos">
           </div>
           <div class="col-md-3">
             <label class="form-label small fw-bold">Fecha ingreso</label>

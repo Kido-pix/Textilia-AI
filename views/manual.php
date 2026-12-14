@@ -176,9 +176,12 @@ if ($rol === 'operario') {
 <!-- Cabecera visible al imprimir en PDF -->
 <div class="tx-print-header d-none d-print-block mb-3 pb-2 border-bottom">
   <div class="d-flex justify-content-between align-items-center">
-    <div>
-      <h2 class="h4 fw-bold mb-0">TEXTILIA AI · Manual de Usuario</h2>
-      <div class="small text-muted">Textil del Valle · Rol: <?php echo e($rolNombre); ?> · Usuario: <?php echo e($user['nombre']); ?></div>
+    <div class="d-flex align-items-center gap-3">
+      <img src="../logo.png" alt="Logo Textil del Valle" style="height:48px;width:auto;object-fit:contain;">
+      <div>
+        <h2 class="h4 fw-bold mb-0">TEXTILIA AI · Manual de Usuario</h2>
+        <div class="small text-muted">Textil del Valle · Rol: <?php echo e($rolNombre); ?> · Usuario: <?php echo e($user['nombre']); ?></div>
+      </div>
     </div>
     <div class="small text-muted">Fecha: <?php echo date('d/m/Y H:i'); ?></div>
   </div>

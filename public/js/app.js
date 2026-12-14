@@ -624,7 +624,7 @@
               </div>`;
           } else if (currentAccion === 'operario') {
             $('#txEditTitle').textContent = 'Editar operario: ' + (d.nombre || '');
-            const pedOpts = (window.PEDIDOS_SELECT || []).map(p => `<option value="${p.id}" ${Number(d.pedido_id)===Number(p.id)?'selected':''}>${escapeHtml(p.codigo)} (${escapeHtml(p.etapa)})</option>`).join('');
+            const pedOpts = (window.PEDIDOS_SELECT || []).map(p => `<option value="${p.id}" ${Number(d.pedido_id)===Number(p.id)?'selected':''}>${escapeHtml(p.codigo)}</option>`).join('');
             $('#txEditFields').innerHTML = `
               <div class="row g-2 mb-2">
                 <div class="col-5"><label class="form-label small fw-bold">Nombre</label>
@@ -636,9 +636,9 @@
               </div>
               <div class="row g-2 mb-2">
                 <div class="col-4"><label class="form-label small fw-bold">DNI</label>
-                  <input class="form-control form-control-sm" name="dni" value="${escapeHtml(d.dni || '')}"></div>
-                <div class="col-4"><label class="form-label small fw-bold">Teléfono</label>
-                  <input class="form-control form-control-sm" name="telefono" value="${escapeHtml(d.telefono || '')}"></div>
+                  <input class="form-control form-control-sm" name="dni" maxlength="8" minlength="8" pattern="\\d{8}" inputmode="numeric" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,8)" value="${escapeHtml(d.dni || '')}"></div>
+                <div class="col-4"><label class="form-label small fw-bold">Celular</label>
+                  <input class="form-control form-control-sm" name="telefono" maxlength="9" minlength="9" pattern="\\d{9}" inputmode="numeric" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,9)" value="${escapeHtml(d.telefono || '')}"></div>
                 <div class="col-4"><label class="form-label small fw-bold">Fecha ingreso</label>
                   <input type="date" class="form-control form-control-sm" name="fecha_ingreso" value="${escapeHtml(d.fecha_ingreso || '')}"></div>
               </div>

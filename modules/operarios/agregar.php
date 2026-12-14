@@ -30,6 +30,12 @@ $observaciones = clean_text((string)($in['observaciones'] ?? ''));
 if ($nombre === '' || $puesto === '') {
     json_response(['ok' => false, 'error' => 'Ingrese el nombre y la labor/puesto del operario.'], 400);
 }
+if ($dni !== '' && !preg_match('/^\d{8}$/', $dni)) {
+    json_response(['ok' => false, 'error' => 'El DNI debe tener exactamente 8 dígitos numéricos.'], 400);
+}
+if ($telefono !== '' && !preg_match('/^\d{9}$/', $telefono)) {
+    json_response(['ok' => false, 'error' => 'El celular/teléfono debe tener exactamente 9 dígitos numéricos.'], 400);
+}
 if (!in_array($turno, ['Mañana', 'Tarde', 'Noche'], true)) {
     $turno = 'Mañana';
 }

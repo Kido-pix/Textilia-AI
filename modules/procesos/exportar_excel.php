@@ -42,53 +42,82 @@ $operarios = $stOp->fetchAll();
 
 $turnoAct = $pdo->query('SELECT nombre, meta_prendas FROM turnos_produccion WHERE activo=1 LIMIT 1')->fetch();
 
-$filename = 'reporte_' . preg_replace('/[^A-Za-z0-9_-]/', '_', $proc['codigo']) . '_' . date('Ymd_Hi') . '.csv';
-header('Content-Type: text/csv; charset=utf-8');
+$logoPath = __DIR__ . '/../../logo.png';
+$logoB64 = is_file($logoPath) ? 'data:image/png;base64,' . base64_encode((string)file_get_contents($logoPath)) : '';
+
+$filename = 'reporte_' . preg_replace('/[^A-Za-z0-9_-]/', '_', $proc['codigo']) . '_' . date('Ymd_Hi') . '.xls';
+header('Content-Type: application/vnd.ms-excel; charset=utf-8');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
+echo "\xEF\xBB\xBF";
+?>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font-family: Arial, sans-serif; color: #141414; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+  th, td { border: 1px solid #d0d7de; padding: 6px 8px; font-size: 12px; text-align: left; }
+  th { background: #141414; color: #ffffff; font-weight: bold; }
+  .brand-head td { border: 0; border-bottom: 3px solid #ff7a18; padding: 8px 4px; vertical-align: middle; }
+  .sec-title { background: #fff4e8; color: #9c4600; font-weight: bold; font-size: 13px; }
+</style>
+</head>
+<body>
+  <table>
+    <tr class="brand-head">
+      <td style="width:90px;">
+        <?php if ($logoB64 !== ''): ?>
+          <img src="<?php echo $logoB64; ?>" height="48" alt="Textil del Valle">
+        <?php endif; ?>
+      </td>
+      <td colspan="10">
+        <div style="font-size:16px;font-weight:bold;color:#141414;">TEXTIL DEL VALLE · TEXTILIA AI</div>
+        <div style="font-size:13px;color:#333;">Reporte de Proceso: <strong><?php echo e($proc['nombre']); ?> (<?php echo e($proc['codigo']); ?>)</strong></div>
+        <div style="font-size:11px;color:#666;">Responsable: <?php echo e($user['nombre']); ?> (<?php echo e(ucfirst($user['rol'])); ?>) · Turno: <?php echo e($turnoAct ? $turnoAct['nombre'] : 'N/D'); ?> · Fecha: <?php echo date('d/m/Y H:i'); ?></div>
+      </td>
+    </tr>
+  </table>
 
-$out = fopen('php://output', 'wb');
-fwrite($out, "\xEF\xBB\xBF");
+  <table>
+    <tr><td colspan="8" class="sec-title">PEDIDOS EN PROCESO</td></tr>
+    <tr>
+      <th>Código</th><th>Cliente</th><th>Producto</th><th>Ubicación</th><th>Cantidad</th><th>Avance</th><th>Estado</th><th>Verificado</th>
+    </tr>
+    <?php foreach ($pedidos as $p): ?>
+      <tr>
+        <td><?php echo e($p['codigo']); ?></td>
+        <td><?php echo e($p['cliente'] ?? ''); ?></td>
+        <td><?php echo e($p['nombre_producto'] ?? ''); ?></td>
+        <td><?php echo e($p['ubicacion']); ?></td>
+        <td><?php echo (int)$p['cantidad_productos']; ?></td>
+        <td><?php echo (int)$p['avance']; ?>%</td>
+        <td><?php echo e($p['estado']); ?></td>
+        <td><?php echo ((int)$p['verificado_supervisor'] === 1) ? 'Sí' : 'Pendiente'; ?></td>
+      </tr>
+    <?php endforeach; ?>
+  </table>
 
-fputcsv($out, ['TEXTILIA AI - REPORTE DE PROCESO'], ';');
-fputcsv($out, ['Proceso', $proc['nombre'] . ' (' . $proc['codigo'] . ')', 'Generado por', $user['nombre'] . ' (' . $user['rol'] . ')'], ';');
-fputcsv($out, ['Fecha', date('d/m/Y H:i'), 'Turno', $turnoAct ? $turnoAct['nombre'] : 'N/D'], ';');
-fputcsv($out, [], ';');
-
-fputcsv($out, ['PEDIDOS EN PROCESO'], ';');
-fputcsv($out, ['Codigo', 'Cliente', 'Producto', 'Ubicacion', 'Cantidad', 'Avance %', 'Estado', 'Verificado'], ';');
-foreach ($pedidos as $p) {
-    fputcsv($out, [
-        $p['codigo'],
-        $p['cliente'] ?? '',
-        $p['nombre_producto'] ?? '',
-        $p['ubicacion'],
-        (int)$p['cantidad_productos'],
-        (int)$p['avance'] . '%',
-        $p['estado'],
-        ((int)$p['verificado_supervisor'] === 1) ? 'Si' : 'Pendiente',
-    ], ';');
-}
-
-fputcsv($out, [], ';');
-fputcsv($out, ['OPERARIOS Y AVANCE POR PEDIDO'], ';');
-fputcsv($out, ['Codigo', 'Nombre', 'DNI', 'Labor', 'Maquina/Estacion', 'Pedido', 'Turno', 'Asignadas', 'Realizadas', 'Cumplimiento', 'Estado', 'Verificado'], ';');
-foreach ($operarios as $op) {
-    $cump = cumplimiento_operario((int)$op['unidades_realizadas'], (int)$op['unidades_asignadas']);
-    fputcsv($out, [
-        $op['codigo_operario'],
-        $op['nombre'],
-        $op['dni'] ?? '',
-        $op['puesto'],
-        $op['maquina_estacion'] ?? '',
-        $op['pedido_codigo'] ?? 'Sin asignar',
-        $op['turno'],
-        (int)$op['unidades_asignadas'],
-        (int)$op['unidades_realizadas'],
-        $cump['label'],
-        $op['estado'],
-        ((int)$op['verificado_supervisor'] === 1) ? 'Si' : 'Pendiente',
-    ], ';');
-}
-
-fclose($out);
-exit;
+  <table>
+    <tr><td colspan="12" class="sec-title">OPERARIOS Y AVANCE POR PEDIDO</td></tr>
+    <tr>
+      <th>Código</th><th>Nombre</th><th>DNI</th><th>Labor</th><th>Máquina / Estación</th><th>Pedido</th><th>Turno</th><th>Asignadas</th><th>Realizadas</th><th>Cumplimiento</th><th>Estado</th><th>Verificado</th>
+    </tr>
+    <?php foreach ($operarios as $op): $cump = cumplimiento_operario((int)$op['unidades_realizadas'], (int)$op['unidades_asignadas']); ?>
+      <tr>
+        <td><?php echo e($op['codigo_operario']); ?></td>
+        <td><?php echo e($op['nombre']); ?></td>
+        <td><?php echo e($op['dni'] ?? ''); ?></td>
+        <td><?php echo e($op['puesto']); ?></td>
+        <td><?php echo e($op['maquina_estacion'] ?? ''); ?></td>
+        <td><?php echo e($op['pedido_codigo'] ?? 'Sin asignar'); ?></td>
+        <td><?php echo e($op['turno']); ?></td>
+        <td><?php echo (int)$op['unidades_asignadas']; ?></td>
+        <td><?php echo (int)$op['unidades_realizadas']; ?></td>
+        <td><?php echo e($cump['label']); ?></td>
+        <td><?php echo e($op['estado']); ?></td>
+        <td><?php echo ((int)$op['verificado_supervisor'] === 1) ? 'Sí' : 'Pendiente'; ?></td>
+      </tr>
+    <?php endforeach; ?>
+  </table>
+</body>
+</html>

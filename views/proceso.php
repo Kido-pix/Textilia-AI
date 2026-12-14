@@ -161,9 +161,12 @@ if ($isPlaneamiento) {
 
 <div class="tx-print-header d-none d-print-block mb-3 pb-2 border-bottom">
   <div class="d-flex justify-content-between align-items-center">
-    <div>
-      <h2 class="h4 fw-bold mb-0">TEXTILIA AI · Reporte de Proceso: <?php echo e($proc['nombre']); ?></h2>
-      <div class="small text-muted">Responsable: <?php echo e($user['nombre']); ?> (<?php echo e(ucfirst($user['rol'])); ?>)</div>
+    <div class="d-flex align-items-center gap-3">
+      <img src="../logo.png" alt="Logo Textil del Valle" style="height:48px;width:auto;object-fit:contain;">
+      <div>
+        <h2 class="h4 fw-bold mb-0">TEXTILIA AI · Reporte de Proceso: <?php echo e($proc['nombre']); ?></h2>
+        <div class="small text-muted">Textil del Valle · Responsable: <?php echo e($user['nombre']); ?> (<?php echo e(ucfirst($user['rol'])); ?>)</div>
+      </div>
     </div>
     <div class="small text-muted">Fecha: <?php echo date('d/m/Y H:i'); ?></div>
   </div>
