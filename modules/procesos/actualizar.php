@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../config/helpers.php';
 require_once __DIR__ . '/../../config/auth.php';
 
 header('Content-Type: application/json; charset=utf-8');
-require_role_api(['supervisor', 'planeamiento']);
+$user = require_role_api(['supervisor', 'planeamiento']);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     json_response(['ok' => false, 'error' => 'Método no permitido.'], 405);
@@ -19,8 +19,20 @@ if ($id <= 0) {
 }
 
 $pdo = db();
+$supProcesoId = 0;
+$supProcesoNombre = '';
+if ($user['rol'] === 'supervisor') {
+    $stSup = $pdo->prepare('SELECT u.proceso_id, p.nombre FROM usuarios u LEFT JOIN procesos p ON p.id = u.proceso_id WHERE u.id = ? LIMIT 1');
+    $stSup->execute([$user['id']]);
+    $supInfo = $stSup->fetch();
+    $supProcesoId = (int)($supInfo['proceso_id'] ?? 0);
+    $supProcesoNombre = (string)($supInfo['nombre'] ?? '');
+}
 
 if ($accion === 'proceso') {
+    if ($user['rol'] === 'supervisor' && $id !== $supProcesoId) {
+        json_response(['ok' => false, 'error' => 'No autorizado para editar otro proceso.'], 403);
+    }
     $modalidades = clean_text((string)($in['modalidades'] ?? ''));
     $descripcion = clean_text((string)($in['descripcion'] ?? ''));
     if ($descripcion === '') {
@@ -32,6 +44,13 @@ if ($accion === 'proceso') {
 }
 
 if ($accion === 'pedido') {
+    if ($user['rol'] === 'supervisor') {
+        $stChk = $pdo->prepare('SELECT etapa FROM pedidos WHERE id = ? LIMIT 1');
+        $stChk->execute([$id]);
+        if ((string)$stChk->fetchColumn() !== $supProcesoNombre) {
+            json_response(['ok' => false, 'error' => 'Este pedido no se encuentra en tu proceso.'], 403);
+        }
+    }
     $ubicacion = clean_text((string)($in['ubicacion'] ?? ''));
     $cantidad = max(0, (int)($in['cantidad_productos'] ?? 0));
     $avance = max(0, min(100, (int)($in['avance'] ?? 0)));
@@ -98,6 +117,9 @@ if ($accion === 'operario') {
     $cur = $stCur->fetch();
     if (!$cur) {
         json_response(['ok' => false, 'error' => 'Operario no encontrado.'], 404);
+    }
+    if ($user['rol'] === 'supervisor' && (int)$cur['proceso_id'] !== $supProcesoId) {
+        json_response(['ok' => false, 'error' => 'No autorizado para editar operarios de otro proceso.'], 403);
     }
 
     $nombreFinal = $nombre !== '' ? $nombre : $cur['nombre'];

@@ -3,16 +3,96 @@ require_once __DIR__ . '/../config/auth.php';
 $uRole = require_login();
 $rol = $uRole['rol'];
 $rolNombre = ucfirst($rol);
+$tipoManual = ($rol === 'planeamiento' && ($_GET['tipo'] ?? '') === 'sistema') ? 'sistema' : 'rol';
 
-$title = "TEXTILIA AI - Manual de Usuario ({$rolNombre})";
+$title = $tipoManual === 'sistema'
+    ? 'TEXTILIA AI - Manual Completo del Sistema'
+    : "TEXTILIA AI - Manual de Usuario ({$rolNombre})";
 $active = 'manual';
-$pageHeading = 'Manual de Usuario';
-$pageSubtitle = "Guía de funciones disponibles para el rol {$rolNombre}";
+$pageHeading = $tipoManual === 'sistema' ? 'Manual Completo del Sistema' : 'Manual de Usuario';
+$pageSubtitle = $tipoManual === 'sistema'
+    ? 'Documentación integral de procesos, roles, turnos, pedidos, asistente y base de datos'
+    : "Guía de funciones disponibles para el rol {$rolNombre}";
 require __DIR__ . '/layout_top.php';
 
 $secciones = [];
 
-if ($rol === 'operario') {
+if ($tipoManual === 'sistema') {
+    $secciones = [
+        [
+            'icono' => 'bi-cpu-fill',
+            'titulo' => '1. Arquitectura y Principios de TEXTILIA AI',
+            'resumen' => 'Sistema web operativo para Textil del Valle desarrollado en PHP 8 + MySQL, sin APIs externas ni IA generativa.',
+            'pasos' => [
+                'Normalización y puntuación determinística: normaliza consultas (minúsculas, sin tildes ni puntuación), descarta palabras vacías y calcula relevancia (pregunta 40, palabras clave 30, sinónimos 20, categoría 10).',
+                'Consultas operativas en vivo: el asistente consulta directamente pedidos, rutas, áreas pendientes, retrasos e incidencias en MySQL.',
+                'Salida segura: solo responde cuando existe respaldo suficiente; si es ambigua muestra opciones y si no hay información registra y deriva.',
+            ],
+        ],
+        [
+            'icono' => 'bi-diagram-3-fill',
+            'titulo' => '2. Cadena Productiva de Textil del Valle (11 Etapas)',
+            'resumen' => 'Flujo principal de 6 etapas y 5 subprocesos especializados con modalidades propias.',
+            'pasos' => [
+                '1. Materia Prima (fibras e hilados) → subproceso opcional: Tintorería de Hilos.',
+                '2. Tejeduría (modalidades: Circular, Listados, Minijacquard, Rectilíneo, Rec. Jacquard).',
+                '3. Tintorería (teñido en lote) → subproceso opcional: Estampado en Tela (Digital: Reactivo, Sublimación).',
+                '4. Corte (tendido, tizado y corte) → subprocesos opcionales: Bordado & Transfer y Estampado en Prenda (Serigráfico).',
+                '5. Costura (ensamblaje en línea) → subproceso opcional: Lavandería (Tinte para ropa, Core, Nitrógeno).',
+                '6. Acabados (vaporizado, planchado, inspección final, etiquetado y empaque).',
+            ],
+        ],
+        [
+            'icono' => 'bi-people-fill',
+            'titulo' => '3. Roles, Permisos y Responsabilidades',
+            'resumen' => 'Segregación de funciones entre Operario, Supervisor y Planeamiento.',
+            'pasos' => [
+                'Operario: accede únicamente a su proceso asignado, registra sus unidades realizadas (avance/extras), reporta incidentes y consulta al bot asistente.',
+                'Supervisor: controla el proceso designado por Planeamiento, verifica pedidos/operarios, agrega/edita operarios de su área (DNI 8 dígitos, celular 9 dígitos), atiende notificaciones de incidentes, gestiona el Banco de Conocimientos y exporta reportes PDF/Excel con logo.',
+                'Planeamiento: accede al Dashboard global, controla turnos y metas, crea cuentas de operarios/supervisores, designa supervisores por proceso, registra pedidos con rutas personalizadas y consulta cualquier etapa.',
+            ],
+        ],
+        [
+            'icono' => 'bi-clock-fill',
+            'titulo' => '4. Control de Turnos Horarios y Calendario',
+            'resumen' => 'Gestión de producción en 3 turnos diarios con reinicio automático al cambiar de franja horaria.',
+            'pasos' => [
+                'Turnos configurados: Mañana (6:00 AM – 2:00 PM), Tarde (2:00 PM – 10:00 PM) y Noche (10:00 PM – 6:00 AM).',
+                'Cambio automático por hora: al ingresar en una nueva franja horaria, el sistema activa el turno correspondiente y reinicia a 0% el avance del nuevo turno.',
+                'Calendario histórico: permite consultar el rendimiento de días anteriores sin permitir fechas futuras; solo Planeamiento edita la meta de prendas.',
+            ],
+        ],
+        [
+            'icono' => 'bi-box-seam-fill',
+            'titulo' => '5. Gestión de Pedidos, Rutas Personalizadas y Avance Libre',
+            'resumen' => 'Los pedidos transitan libremente por su ruta definida sin pertenecer de forma fija a un área.',
+            'pasos' => [
+                'Planeamiento registra el código (PED-xxx), cliente, nombre/descripción del producto, cantidad, fechas y selecciona las etapas aplicables en pedido_ruta.',
+                'Operarios y supervisores registran unidades realizadas vinculadas al código de pedido.',
+                'Al finalizar una etapa, el botón "Siguiente" marca la etapa como terminada y mueve el pedido a la siguiente etapa de su ruta.',
+            ],
+        ],
+        [
+            'icono' => 'bi-exclamation-triangle-fill',
+            'titulo' => '6. Incidencias, Notificaciones y Reportes',
+            'resumen' => 'Trazabilidad completa de problemas en planta y exportación documental.',
+            'pasos' => [
+                'Cada incidente reportado por un operario genera una notificación automática al supervisor asignado a ese proceso.',
+                'Los supervisores ven el detalle completo del incidente y actualizan su estado (Reportado, En atención, Resuelto).',
+                'Reportes exportables en PDF (impresión corporativa con logo) y Excel (.xls con logo incrustado).',
+            ],
+        ],
+        [
+            'icono' => 'bi-database-fill',
+            'titulo' => '7. Estructura de Base de Datos e Integración GitHub',
+            'resumen' => 'Separación modular de tablas en MySQL y despliegue continuo.',
+            'pasos' => [
+                'Tablas principales: usuarios, procesos, pedidos, pedido_ruta, operarios_proceso, turnos_produccion, resumen_turno_dia, avance_turno_proceso, reportes_incidencias, notificaciones, base_conocimientos, consultas y derivaciones.',
+                'Integración GitHub: el repositorio Kido-pix/Textilia-AI incluye Dockerfile y flujo de CI (.github/workflows/ci.yml) para validación automática de PHP y SQL.',
+            ],
+        ],
+    ];
+} elseif ($rol === 'operario') {
     $secciones = [
         [
             'icono' => 'bi-diagram-3-fill',
@@ -165,9 +245,15 @@ if ($rol === 'operario') {
 ?>
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 no-print">
-  <span class="badge tx-badge-soft px-3 py-2">
-    <i class="bi bi-person-badge me-1"></i>Manual personalizado para: <strong><?php echo e($rolNombre); ?></strong>
-  </span>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <span class="badge tx-badge-soft px-3 py-2">
+      <i class="bi bi-person-badge me-1"></i><?php echo $tipoManual === 'sistema' ? 'Manual Completo del Sistema' : "Manual para: {$rolNombre}"; ?>
+    </span>
+    <?php if ($rol === 'planeamiento'): ?>
+      <a href="manual.php" class="btn btn-sm <?php echo $tipoManual === 'rol' ? 'btn-dark' : 'app-btn-outline'; ?>">Manual Planeamiento</a>
+      <a href="manual.php?tipo=sistema" class="btn btn-sm <?php echo $tipoManual === 'sistema' ? 'btn-dark' : 'app-btn-outline'; ?>">Manual del Sistema</a>
+    <?php endif; ?>
+  </div>
   <button type="button" class="btn app-btn btn-sm" onclick="window.print()">
     <i class="bi bi-file-earmark-pdf-fill me-1"></i>Exportar a PDF
   </button>

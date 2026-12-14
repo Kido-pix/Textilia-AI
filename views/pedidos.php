@@ -1,4 +1,10 @@
 <?php
+require_once __DIR__ . '/../config/auth.php';
+$uCheck = require_login();
+if ($uCheck['rol'] === 'operario') {
+    header('Location: proceso.php');
+    exit;
+}
 $title = 'TEXTILIA AI - Pedidos';
 $active = 'pedidos';
 $pageHeading = 'Seguimiento de Pedidos';

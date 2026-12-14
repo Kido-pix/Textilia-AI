@@ -141,9 +141,12 @@ function sincronizar_turno_por_hora(PDO $pdo): void
         $turnoActual = 'Tarde';
     }
 
-    $st = $pdo->query("SELECT id, nombre, meta_prendas FROM turnos_produccion WHERE activo = 1 LIMIT 1");
+    $st = $pdo->query("SELECT id, nombre, meta_prendas, ultimo_reinicio FROM turnos_produccion WHERE activo = 1 LIMIT 1");
     $activo = $st->fetch();
-    if ($activo && $activo['nombre'] === $turnoActual) {
+    $hoyFecha = date('Y-m-d');
+    $fechaReinicio = ($activo && !empty($activo['ultimo_reinicio'])) ? date('Y-m-d', strtotime($activo['ultimo_reinicio'])) : '';
+    $mismoDia = ($fechaReinicio === $hoyFecha) || ($turnoActual === 'Noche' && $hora < 6 && $fechaReinicio === date('Y-m-d', strtotime('-1 day')));
+    if ($activo && $activo['nombre'] === $turnoActual && $mismoDia) {
         return;
     }
 

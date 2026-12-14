@@ -142,6 +142,9 @@ $iconosProceso = [
         <label for="filterFecha" class="small fw-semibold text-muted mb-0">Fecha:</label>
         <input type="date" id="filterFecha" name="fecha" class="form-control form-control-sm" style="width:auto;" max="<?php echo e($fechaHoyStr); ?>" value="<?php echo e($fechaSel); ?>" onchange="this.form.submit()">
       </form>
+      <a href="manual.php?tipo=sistema" class="btn btn-sm app-btn" title="Ver y exportar Manual Completo del Sistema en PDF">
+        <i class="bi bi-file-earmark-pdf-fill me-1"></i>Manual del Sistema (PDF)
+      </a>
     </div>
   </div>
   <div class="row g-2">

@@ -1,0 +1,43 @@
+name: TEXTILIA AI CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_mysql, mbstring
+
+      - name: Lint all PHP files
+        run: find . -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 php -l
+
+      - name: Verify SQL schema and seed data
+        run: |
+          mysql -h 127.0.0.1 -u root < database/estructura.sql
+          mysql -h 127.0.0.1 -u root < database/datos_prueba.sql
+          mysql -h 127.0.0.1 -u root -e "SELECT COUNT(*) AS procesos FROM textilia_ai.procesos; SELECT COUNT(*) AS pedidos FROM textilia_ai.pedidos;"
